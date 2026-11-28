@@ -2,10 +2,16 @@
 
 This Java 27 Maven project is the first in a series of Fox Cloud applications. Its first Docker deployment will collect solar data for the project owner's installation through Fox Cloud Kafka and the history API.
 
+## Repository workflow
+
+- `FoxCloudDataExporter/` is an application subproject of the FoxCloud monorepo. The Git root is one directory above this module. The `origin` remote is `https://github.com/RobertBoothby/FoxCloud.git`.
+- Check the active branch before making changes. Use a dedicated working branch for development and keep `master` as the integration branch. `feature/data-exporter` is the working branch for the current exporter work.
+- The project owner handles commits and merges. Leave changes ready for the owner to review unless they explicitly delegate a Git operation.
+
 ## Development
 
 - Keep Java sources under `src/main/java/com/robertboothby/foxcloud/exporter` and tests under `src/test/java/com/robertboothby/foxcloud/exporter`.
-- Use Java 27 for development and builds. Run `mvn verify` with JDK 27 to validate implementation changes.
+- Use Java 27 for development and builds. Run `mvn verify` with JDK 27 from `FoxCloudDataExporter/` to validate implementation changes.
 - Inject external collaborators through constructors. Wire production implementations at the application entry point. Keep API payloads and transport details inside the Fox Cloud client, and inject a `Clock` into logic that reads the current time.
 - Use JUnit Jupiter for unit and integration tests. Use real domain values and Mockito when substituting a collaborator interface. The test suite uses Mockito's proxy mock maker so interface mocks run without attaching a Java agent. Use a local HTTP fixture for request signing and response parsing checks.
 - Keep Fox Cloud request signing, transport and response handling independent of export scheduling and storage so later applications can reuse the integration as needed.
