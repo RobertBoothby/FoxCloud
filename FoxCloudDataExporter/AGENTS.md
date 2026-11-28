@@ -6,13 +6,16 @@ This Java 27 Maven project is the first in a series of Fox Cloud applications. I
 
 - `FoxCloudDataExporter/` is an application subproject of the FoxCloud monorepo. The Git root is one directory above this module. The `origin` remote is `https://github.com/RobertBoothby/FoxCloud.git`.
 - Check the active branch before making changes. Use a dedicated working branch for development and keep `master` as the integration branch. `feature/data-exporter` is the working branch for the current exporter work.
+- Stage each new project file you add with `git add -- <path>`. Use explicit paths so existing edits remain available for the owner to stage separately.
 - The project owner handles commits and merges. Leave changes ready for the owner to review unless they explicitly delegate a Git operation.
 
 ## Development
 
 - Keep Java sources under `src/main/java/com/robertboothby/foxcloud/exporter` and tests under `src/test/java/com/robertboothby/foxcloud/exporter`.
 - Use Java 27 for development and builds. Run `mvn verify` with JDK 27 from `FoxCloudDataExporter/` to validate implementation changes.
-- Inject external collaborators through constructors. Wire production implementations at the application entry point. Keep API payloads and transport details inside the Fox Cloud client, and inject a `Clock` into logic that reads the current time.
+- Put calls to JVM and third-party static APIs behind constructor-injected interfaces. Mirror the underlying API signatures and keep production wrappers as direct delegates. Keep workflow and error handling in the caller so unit tests can exercise them by substituting the wrapper. Use existing injectable abstractions where available, such as `Clock` for the current time.
+- Wire one shared production instance of each reusable wrapper at the application entry point. Tests supply their own dependencies, such as `Clock.fixed(...)` or a Mockito `FilesWrapper`.
+- Keep API payloads and transport details inside the Fox Cloud client. Unit-test CSV publishing by controlling file operations through `FilesWrapper`, and verify JDK delegation in an integration test with a temporary directory.
 - Use JUnit Jupiter for unit and integration tests. Use real domain values and Mockito when substituting a collaborator interface. The test suite uses Mockito's proxy mock maker so interface mocks run without attaching a Java agent. Use a local HTTP fixture for request signing and response parsing checks.
 - Keep Fox Cloud request signing, transport and response handling independent of export scheduling and storage so later applications can reuse the integration as needed.
 - Use read-only Fox Cloud queries and Kafka subscriptions. Supply credentials at runtime and use synthetic identifiers and sample data in committed examples and test fixtures.

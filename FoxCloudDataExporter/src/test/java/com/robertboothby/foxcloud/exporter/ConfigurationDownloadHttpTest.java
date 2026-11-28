@@ -2,6 +2,7 @@ package com.robertboothby.foxcloud.exporter;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.robertboothby.foxcloud.exporter.util.nio.files.JdkFilesWrapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
@@ -96,7 +97,7 @@ class ConfigurationDownloadHttpTest {
 
             Path csv = directory.resolve("configuration.csv");
             Files.writeString(csv, "old configuration");
-            ConfigurationCsv.write(configuration, csv);
+            new ConfigurationCsv(JdkFilesWrapper.INSTANCE).write(configuration, csv);
             String contents = Files.readString(csv);
             assertTrue(contents.contains("station + 1,\"Example, \"\"home\"\"\",Europe/London,"));
             assertTrue(contents.contains("inverter-a,Model X,true,false,3,pv3Power,kW,PV3 power"));

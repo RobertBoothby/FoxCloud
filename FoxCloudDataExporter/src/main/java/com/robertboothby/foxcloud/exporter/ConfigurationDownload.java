@@ -4,6 +4,7 @@ import com.robertboothby.foxcloud.exporter.ConfigurationSource.InverterSummary;
 import com.robertboothby.foxcloud.exporter.InstallationConfiguration.Inverter;
 import com.robertboothby.foxcloud.exporter.InstallationConfiguration.Station;
 import com.robertboothby.foxcloud.exporter.InstallationConfiguration.TelemetryField;
+import com.robertboothby.foxcloud.exporter.util.nio.files.JdkFilesWrapper;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -52,7 +53,7 @@ public final class ConfigurationDownload {
         try (var client = new FoxCloudClient(System.getenv("FOX_CLOUD_API_KEY"))) {
             configuration = new ConfigurationDownload(client).download();
         }
-        ConfigurationCsv.write(configuration, destination);
+        new ConfigurationCsv(JdkFilesWrapper.INSTANCE).write(configuration, destination);
         System.out.printf("Wrote configuration for %d inverter(s) to %s%n",
                 configuration.inverters().size(), destination.toAbsolutePath());
     }

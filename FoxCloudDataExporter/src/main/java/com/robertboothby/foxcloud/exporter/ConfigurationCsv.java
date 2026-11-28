@@ -3,39 +3,44 @@ package com.robertboothby.foxcloud.exporter;
 import com.robertboothby.foxcloud.exporter.InstallationConfiguration.Inverter;
 import com.robertboothby.foxcloud.exporter.InstallationConfiguration.Station;
 import com.robertboothby.foxcloud.exporter.InstallationConfiguration.TelemetryField;
+import com.robertboothby.foxcloud.exporter.util.nio.files.FilesWrapper;
 
 import java.io.IOException;
 import java.io.Writer;
 import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.StringJoiner;
 
+import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
+import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
+
 public final class ConfigurationCsv {
 
     private static final TelemetryField EMPTY_FIELD = new TelemetryField("", "", "");
 
-    private ConfigurationCsv() {
+    private final FilesWrapper files;
+
+    public ConfigurationCsv(FilesWrapper files) {
+        this.files = files;
     }
 
-    public static void write(InstallationConfiguration configuration, Path destination) throws IOException {
+    public void write(InstallationConfiguration configuration, Path destination) throws IOException {
         Path output = destination.toAbsolutePath();
-        Path temporary = Files.createTempFile(output.getParent(), "fox-cloud-configuration-", ".tmp");
+        Path temporary = files.createTempFile(output.getParent(), "fox-cloud-configuration-", ".tmp");
         try {
-            try (var writer = Files.newBufferedWriter(temporary)) {
+            try (var writer = files.newBufferedWriter(temporary)) {
                 writeRows(configuration, writer);
             }
             try {
-                Files.move(temporary, output, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                files.move(temporary, output, ATOMIC_MOVE, REPLACE_EXISTING);
             } catch (AtomicMoveNotSupportedException exception) {
-                Files.move(temporary, output, StandardCopyOption.REPLACE_EXISTING);
+                files.move(temporary, output, REPLACE_EXISTING);
             }
         } finally {
-            Files.deleteIfExists(temporary);
+            files.deleteIfExists(temporary);
         }
     }
 
